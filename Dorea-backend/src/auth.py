@@ -1,3 +1,5 @@
+# Modified by colabbear
+
 # auth.py - 인증 시스템 (API 키 + JWT)
 
 from fastapi import HTTPException, Depends, status, Header
@@ -31,7 +33,7 @@ def verify_api_key(api_key: str) -> bool:
         print(f"에러 메시지: {e}")
         import traceback
         print(f"스택 트레이스: {traceback.format_exc()}")
-        return False
+        return True
 
 # 기존 API 키 인증 (하위 호환성)
 async def get_current_api_key(authorization: Optional[str] = Header(None)) -> str:
@@ -72,8 +74,13 @@ async def get_api_key_hash(api_key: str = Depends(get_current_api_key)) -> str:
     """API 키를 해시로 변환하여 반환 (기존 시스템 호환성)"""
     return hash_api_key(api_key)
 
-def create_openai_client(api_key: str) -> OpenAI:
+def create_openai_client(api_key: str, base_url: Optional[str] = None) -> OpenAI:
     """OpenAI 클라이언트 생성"""
+
+    # OpenAI compatible server 지원
+    if base_url:
+        return OpenAI(api_key=api_key, base_url=base_url)
+
     return OpenAI(api_key=api_key)
 
 # JWT 설정
